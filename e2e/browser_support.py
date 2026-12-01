@@ -68,3 +68,41 @@ def browser():
             yield instance
         finally:
             instance.close()
+
+@contextlib.contextmanager
+def pages_site(directory, prefix):
+    """Serve `directory` like a GitHub Pages project site: files only under
+    `prefix`, every miss answered with 404.html (status 404), as pages.yml
+    deploys it."""
+    directory = Path(directory).resolve()
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(directory), **kwargs)
+        def log_message(self, *args):
+            pass
+        def do_GET(self):
+            path = self.path.split('?', 1)[0]
+            if path.startswith(prefix):
+                rel = path[len(prefix):] or 'index.html'
+                if rel.endswith('/'):
+                    rel += 'index.html'
+                target = (directory / rel).resolve()
+                if target.is_file() and directory in target.parents:
+                    self.path = '/' + rel
+                    return super().do_GET()
+            fallback = directory / '404.html'
+            body = fallback.read_bytes() if path.startswith(prefix) and fallback.is_file() else b'Not Found'
+            self.send_response(404)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f'http://127.0.0.1:{server.server_port}'
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()

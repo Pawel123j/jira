@@ -177,6 +177,23 @@ export function useJiraStore() {
     return ok;
   }, []);
 
+  // Tabs of one browser profile share one snapshot. Adopt a valid snapshot
+  // saved by another tab instead of overwriting it with this tab's stale
+  // state. Tabs in recovery/in-memory mode keep their own state.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "mini-jira:snapshot" || event.newValue === null) return;
+      if (writesBlocked.current) return;
+      const next = parseImport(event.newValue);
+      if (!next) return;
+      const adopted: StoreState = { tasks: next.tasks, comments: next.comments, audit: next.audit };
+      lastSaved.current = adopted;
+      dispatch({ type: "IMPORT_DATA", state: adopted });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const retrySave = useCallback(() => persist(state), [persist, state]);
   useEffect(() => {
     // Failed reads and writes never trigger automatic replacement of originals.

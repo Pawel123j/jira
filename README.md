@@ -87,13 +87,45 @@ npm run test:security # regresja bramki także przy pustej odpowiedzi advisory
 npm run test:watch # testy w trybie watch
 ```
 
+### Pierwszy dowód z czystego checkoutu
+
+Wymagane: **Node.js ≥ 24.15 < 25** (`engines` w `package.json`; workflow
+używają `node-version: 24`) z dołączonym npm. Python 3.12 i Chromium są
+potrzebne dopiero do testów w `e2e/`.
+
+```bash
+git clone https://github.com/Pawel123j/jira.git && cd jira
+node -v                                  # v24.x
+npm ci                                   # lockfile + patch-package (braces)
+npx vitest run src/App.filters.test.tsx  # pierwszy dowód
+```
+
+Oczekiwany wynik: `Tests  2 passed (2)`, kod wyjścia 0. Test wpisuje w widoku
+listy `mila` (zadania 1 i 2), wybiera status `In progress` (zadanie 2)
+i sprawdza, że lista pokazuje część wspólną — tylko zadanie 2,
+`Znaleziono: 1` — a przy rozłącznych filtrach `Znaleziono: 0`.
+
+Na Node 22 `npm ci` tylko ostrzega `EBADENGINE`, a testy przechodzą;
+nie jest to jednak wspierana konfiguracja. Kroki zależne od usług
+zewnętrznych: `npm ci` (rejestr npm), `npm run security:check` (baza
+advisory — wynik może się zmienić bez zmiany kodu), testy `e2e/` (pobranie
+Chromium; Chromium z sandboxem nie startuje jako root) oraz wdrożenie Pages
+(GitHub Actions i ustawienie repozytorium opisane w sekcji „Wdrożenie”).
+
 ## ✅ Testy i CI
 
 - **Vitest + React Testing Library** (środowisko `jsdom`). Testy obejmują
   helpery (`format`, `sort`, `stats`, `exportImport`), store (`useJiraStore`)
-  oraz komponenty (logowanie, Kanban, podzadania, filtry) — łącznie 125 testów.
+  oraz komponenty (logowanie, Kanban, podzadania, filtry, w tym łączenie filtrów
+  jako przecięcie w `App`, liczniki po cofnięciu podzadania, komentarze ze spacjami i wielowierszowe, tytuł w panelu po zmianie zadania, tablica po porzuceniu niezapisanej edycji, izolacja profili i synchronizacja kart, ekran błędu z kopią danych i przywróceniem demo, syntetyczna próbka i import cudzej tablicy) — łącznie 150 testów.
 - **Error boundary** — nieoczekiwane błędy pokazują przyjazny ekran zamiast
-  pustej strony.
+  pustej strony. Jeśli błąd wraca po odświeżeniu (psuje go zapisany stan),
+  ekran oferuje **Pobierz kopię danych** — plik `mini-jira-recovery.json`
+  z surowymi wartościami wszystkich kluczy `mini-jira:*` (wartość
+  `mini-jira:snapshot` ma format pliku eksportu) — oraz, po potwierdzeniu,
+  **Przywróć dane demo**: usuwa zapisane zadania, komentarze i historię
+  (`snapshot`, `tasks`, `comments`, `audit`), zostawia logowanie, widok
+  i motyw, po czym odświeża stronę.
 - **GitHub Actions** (`.github/workflows/ci.yml`) na każdy push i PR uruchamia
   kolejno: `lint → typecheck → audyt zależności → test → build`.
 - Kontrola bezpieczeństwa CI kończy się błędem przy każdej nieusuniętej podatności, niezależnie od poziomu; jedyny wyjątek to dokładnie zweryfikowana, tymczasowa poprawka `braces` opisana poniżej.
@@ -120,6 +152,17 @@ do `main`. Dwie rzeczy, które trzeba było w tym celu rozwiązać:
 > **Wymaga jednorazowego kroku ręcznego:** w ustawieniach repozytorium
 > (Settings → Pages) źródło trzeba przestawić na **GitHub Actions**.
 > Tego nie da się zrobić z poziomu kodu.
+> Bez tego job `deploy` kończy się błędem `Failed to create deployment (status: 404)
+> … Ensure GitHub Pages has been enabled`, mimo że `build` przechodzi.
+
+Start pod prefiksem sprawdza `e2e/test_pages_prefix.py`: buduje z
+`VITE_BASE=/jira/`, serwuje `dist/` jak Pages (tylko pod `/jira/`, braki
+przez `404.html` ze statusem 404) i oczekuje tablicy z trzema kolumnami bez
+błędów zasobów — także przy wejściu pod głęboki adres. Kontrolnie build dla `/`
+podany pod `/jira/` zostaje pusty (`#root` bez dzieci, 404 dla `/assets/…`).
+Lokalnie: `VITE_BASE=/jira/ npm run build`, potem `VITE_BASE=/jira/ npm run preview`
+→ `http://localhost:4173/jira/` (`preview` też czyta `base`; bez zmiennej
+JavaScript dostaje 404 i strona zostaje pusta).
 
 ### Vercel / Netlify
 
@@ -229,4 +272,4 @@ Na Linux może być potrzebne `python -m playwright install --with-deps chromium
 
 Bramka `npm run security:check` sprawdza pełny audyt, integralność poprawki parsera `braces` i regresje złośliwych wzorców **niezależnie od obecności zgłoszenia w bieżącej bazie advisory**. Surowy `npm audit` może nadal zgłaszać tę poprawioną lokalnie zależność; szczegóły i termin 2026-12-17 opisano w [SECURITY_PATCH.md](SECURITY_PATCH.md). `npm ci` stosuje patch automatycznie i przerywa pracę, jeśli nie pasuje.
 
-Wartości logowania służą wyłącznie do wejścia do demonstracyjnego interfejsu. Nie ma serwerowej granicy uprawnień ani współdzielenia danych między użytkownikami. Zachowaj JSON jako kopię zapasową przed wyczyszczeniem danych przeglądarki.
+Wartości logowania służą wyłącznie do wejścia do demonstracyjnego interfejsu. Nie ma serwerowej granicy uprawnień ani współdzielenia danych między użytkownikami. Granicą izolacji jest profil przeglądarki i adres aplikacji: inny profil, okno prywatne lub inna przeglądarka zaczyna od danych demo i nie widzi Twoich zmian. W obrębie jednego profilu wylogowanie nie czyści danych, a otwarte karty współdzielą jeden zapis — karta przejmuje poprawny snapshot zapisany w innej karcie zamiast go nadpisać. Karta w trybie pamięciowym (po błędzie odczytu lub zapisu) zachowuje własny stan. Pełna lista granic zaufania (źródło danych, miejsce zapisu i widoczność każdego elementu), syntetyczna tablica do importu i trzyminutowy scenariusz pokazu: [docs/demo/DEMO.md](docs/demo/DEMO.md). Zachowaj JSON jako kopię zapasową przed wyczyszczeniem danych przeglądarki.
