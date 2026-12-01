@@ -92,7 +92,7 @@ npm run test:watch # testy w trybie watch
 - **Vitest + React Testing Library** (środowisko `jsdom`). Testy obejmują
   helpery (`format`, `sort`, `stats`, `exportImport`), store (`useJiraStore`)
   oraz komponenty (logowanie, Kanban, podzadania, filtry, w tym łączenie filtrów
-  jako przecięcie w `App`, liczniki po cofnięciu podzadania, komentarze ze spacjami i wielowierszowe, tytuł w panelu po zmianie zadania, tablica po porzuceniu niezapisanej edycji) — łącznie 136 testów.
+  jako przecięcie w `App`, liczniki po cofnięciu podzadania, komentarze ze spacjami i wielowierszowe, tytuł w panelu po zmianie zadania, tablica po porzuceniu niezapisanej edycji, izolacja profili i synchronizacja kart) — łącznie 141 testów.
 - **Error boundary** — nieoczekiwane błędy pokazują przyjazny ekran zamiast
   pustej strony.
 - **GitHub Actions** (`.github/workflows/ci.yml`) na każdy push i PR uruchamia
@@ -230,4 +230,4 @@ Na Linux może być potrzebne `python -m playwright install --with-deps chromium
 
 Bramka `npm run security:check` sprawdza pełny audyt, integralność poprawki parsera `braces` i regresje złośliwych wzorców **niezależnie od obecności zgłoszenia w bieżącej bazie advisory**. Surowy `npm audit` może nadal zgłaszać tę poprawioną lokalnie zależność; szczegóły i termin 2026-12-17 opisano w [SECURITY_PATCH.md](SECURITY_PATCH.md). `npm ci` stosuje patch automatycznie i przerywa pracę, jeśli nie pasuje.
 
-Wartości logowania służą wyłącznie do wejścia do demonstracyjnego interfejsu. Nie ma serwerowej granicy uprawnień ani współdzielenia danych między użytkownikami. Zachowaj JSON jako kopię zapasową przed wyczyszczeniem danych przeglądarki.
+Wartości logowania służą wyłącznie do wejścia do demonstracyjnego interfejsu. Nie ma serwerowej granicy uprawnień ani współdzielenia danych między użytkownikami. Granicą izolacji jest profil przeglądarki i adres aplikacji: inny profil, okno prywatne lub inna przeglądarka zaczyna od danych demo i nie widzi Twoich zmian. W obrębie jednego profilu wylogowanie nie czyści danych, a otwarte karty współdzielą jeden zapis — karta przejmuje poprawny snapshot zapisany w innej karcie zamiast go nadpisać. Karta w trybie pamięciowym (po błędzie odczytu lub zapisu) zachowuje własny stan. Zachowaj JSON jako kopię zapasową przed wyczyszczeniem danych przeglądarki.
