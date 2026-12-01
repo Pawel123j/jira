@@ -2,6 +2,8 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
+  /** Called by "Odśwież stronę"; defaults to a full page reload. */
+  onReload?: () => void;
 }
 
 interface State {
@@ -25,7 +27,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReload = () => {
-    window.location.reload();
+    if (this.props.onReload) this.props.onReload();
+    else window.location.reload();
   };
 
   render() {
