@@ -117,9 +117,15 @@ Chromium; Chromium z sandboxem nie startuje jako root) oraz wdrożenie Pages
 - **Vitest + React Testing Library** (środowisko `jsdom`). Testy obejmują
   helpery (`format`, `sort`, `stats`, `exportImport`), store (`useJiraStore`)
   oraz komponenty (logowanie, Kanban, podzadania, filtry, w tym łączenie filtrów
-  jako przecięcie w `App`, liczniki po cofnięciu podzadania, komentarze ze spacjami i wielowierszowe, tytuł w panelu po zmianie zadania, tablica po porzuceniu niezapisanej edycji, izolacja profili i synchronizacja kart, ekran błędu) — łącznie 144 testy.
+  jako przecięcie w `App`, liczniki po cofnięciu podzadania, komentarze ze spacjami i wielowierszowe, tytuł w panelu po zmianie zadania, tablica po porzuceniu niezapisanej edycji, izolacja profili i synchronizacja kart, ekran błędu z kopią danych i przywróceniem demo) — łącznie 147 testów.
 - **Error boundary** — nieoczekiwane błędy pokazują przyjazny ekran zamiast
-  pustej strony.
+  pustej strony. Jeśli błąd wraca po odświeżeniu (psuje go zapisany stan),
+  ekran oferuje **Pobierz kopię danych** — plik `mini-jira-recovery.json`
+  z surowymi wartościami wszystkich kluczy `mini-jira:*` (wartość
+  `mini-jira:snapshot` ma format pliku eksportu) — oraz, po potwierdzeniu,
+  **Przywróć dane demo**: usuwa zapisane zadania, komentarze i historię
+  (`snapshot`, `tasks`, `comments`, `audit`), zostawia logowanie, widok
+  i motyw, po czym odświeża stronę.
 - **GitHub Actions** (`.github/workflows/ci.yml`) na każdy push i PR uruchamia
   kolejno: `lint → typecheck → audyt zależności → test → build`.
 - Kontrola bezpieczeństwa CI kończy się błędem przy każdej nieusuniętej podatności, niezależnie od poziomu; jedyny wyjątek to dokładnie zweryfikowana, tymczasowa poprawka `braces` opisana poniżej.
