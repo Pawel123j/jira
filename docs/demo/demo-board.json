@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-01T09:00:00.000Z",
+  "tasks": [
+    {
+      "id": "demo-1",
+      "title": "Formularz zgłoszenia błędu",
+      "description": "Syntetyczne zadanie do pokazu filtrów.",
+      "priority": "HIGH",
+      "status": "In progress",
+      "assignees": ["Mila Member"],
+      "due": "2026-12-10T12:00",
+      "tags": ["frontend"],
+      "points": 3,
+      "subtasks": [
+        { "id": "demo-1-a", "title": "Walidacja pól", "done": true },
+        { "id": "demo-1-b", "title": "Komunikat po wysłaniu", "done": false }
+      ],
+      "deleted": false,
+      "createdAt": "2026-12-01T09:00",
+      "updatedAt": "2026-12-01T09:00"
+    },
+    {
+      "id": "demo-2",
+      "title": "Eksport raportu tygodniowego",
+      "description": "Syntetyczne zadanie do pokazu filtrów.",
+      "priority": "HIGH",
+      "status": "To do",
+      "assignees": ["Adam Admin"],
+      "due": "",
+      "tags": ["backend"],
+      "points": 5,
+      "subtasks": [],
+      "deleted": false,
+      "createdAt": "2026-12-01T09:01",
+      "updatedAt": "2026-12-01T09:01"
+    },
+    {
+      "id": "demo-3",
+      "title": "Poprawka kontrastu przycisków",
+      "description": "Syntetyczne zadanie do pokazu filtrów.",
+      "priority": "LOW",
+      "status": "In progress",
+      "assignees": ["Mila Member"],
+      "due": "",
+      "tags": ["frontend", "cleanup"],
+      "points": 1,
+      "subtasks": [],
+      "deleted": false,
+      "createdAt": "2026-12-01T09:02",
+      "updatedAt": "2026-12-01T09:02"
+    },
+    {
+      "id": "demo-4",
+      "title": "Archiwizacja starych zgłoszeń",
+      "description": "Syntetyczne zadanie do pokazu filtrów.",
+      "priority": "MEDIUM",
+      "status": "Done",
+      "assignees": ["Victor Viewer"],
+      "due": "",
+      "tags": ["cleanup"],
+      "points": 2,
+      "subtasks": [],
+      "deleted": false,
+      "createdAt": "2026-12-01T09:03",
+      "updatedAt": "2026-12-01T09:03"
+    }
+  ],
+  "comments": {
+    "demo-1": [
+      { "id": "demo-c1", "author": "Adam Admin", "text": "Dane w tym pliku są fikcyjne.", "time": "01.12 09:05" }
+    ]
+  },
+  "audit": []
+}
