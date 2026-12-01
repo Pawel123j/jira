@@ -91,7 +91,8 @@ npm run test:watch # testy w trybie watch
 
 - **Vitest + React Testing Library** (środowisko `jsdom`). Testy obejmują
   helpery (`format`, `sort`, `stats`, `exportImport`), store (`useJiraStore`)
-  oraz komponenty (logowanie, Kanban, podzadania, filtry) — łącznie 125 testów.
+  oraz komponenty (logowanie, Kanban, podzadania, filtry, w tym łączenie filtrów
+  jako przecięcie w `App`) — łącznie 127 testów.
 - **Error boundary** — nieoczekiwane błędy pokazują przyjazny ekran zamiast
   pustej strony.
 - **GitHub Actions** (`.github/workflows/ci.yml`) na każdy push i PR uruchamia
