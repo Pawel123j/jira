@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { useJiraStore } from "../../hooks/useJiraStore";
 import type { SubTask } from "../../types";
 import { Subtasks } from "./Subtasks";
 
@@ -56,5 +57,45 @@ describe("Subtasks", () => {
       screen.getByRole("button", { name: /Usuń podzadanie .*Krok pierwszy/ }),
     );
     expect(onRemove).toHaveBeenCalledWith("1");
+  });
+
+  it("decrements the counter and progress bar when completion is undone", () => {
+    // Real store wiring, as in TaskDetailsPanel: seed task "1" has 1/3 done.
+    function Harness() {
+      const store = useJiraStore();
+      const task = store.tasks.find((t) => t.id === "1")!;
+      return (
+        <Subtasks
+          subtasks={task.subtasks}
+          onAdd={(title) => store.addSubtask(task.id, title)}
+          onToggle={(subId) => store.toggleSubtask(task.id, subId)}
+          onRemove={(subId) => store.removeSubtask(task.id, subId)}
+        />
+      );
+    }
+    const { container } = render(<Harness />);
+    const bar = () => container.querySelector<HTMLElement>("[style]")!;
+    expect(screen.getByText("1/3")).toBeInTheDocument();
+    expect(bar().style.width).toBe("33%");
+
+    fireEvent.click(
+      screen.getByLabelText("Oznacz „Formularz email + hasło” jako niezrobione"),
+    );
+    expect(screen.getByText("0/3")).toBeInTheDocument();
+    expect(screen.queryByText("1/3")).not.toBeInTheDocument();
+    expect(bar().style.width).toBe("0%");
+    expect(
+      screen.getByLabelText("Oznacz „Formularz email + hasło” jako zrobione"),
+    ).not.toBeChecked();
+
+    // Boundary: complete everything, then undo one — 3/3 back to 2/3.
+    fireEvent.click(screen.getByLabelText("Oznacz „Formularz email + hasło” jako zrobione"));
+    fireEvent.click(screen.getByLabelText("Oznacz „Walidacja pól” jako zrobione"));
+    fireEvent.click(screen.getByLabelText("Oznacz „Zapamiętywanie sesji” jako zrobione"));
+    expect(screen.getByText("3/3")).toBeInTheDocument();
+    expect(bar().style.width).toBe("100%");
+    fireEvent.click(screen.getByLabelText("Oznacz „Walidacja pól” jako niezrobione"));
+    expect(screen.getByText("2/3")).toBeInTheDocument();
+    expect(bar().style.width).toBe("67%");
   });
 });
