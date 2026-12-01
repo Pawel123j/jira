@@ -87,6 +87,31 @@ npm run test:security # regresja bramki także przy pustej odpowiedzi advisory
 npm run test:watch # testy w trybie watch
 ```
 
+### Pierwszy dowód z czystego checkoutu
+
+Wymagane: **Node.js ≥ 24.15 < 25** (`engines` w `package.json`; workflow
+używają `node-version: 24`) z dołączonym npm. Python 3.12 i Chromium są
+potrzebne dopiero do testów w `e2e/`.
+
+```bash
+git clone https://github.com/Pawel123j/jira.git && cd jira
+node -v                                  # v24.x
+npm ci                                   # lockfile + patch-package (braces)
+npx vitest run src/App.filters.test.tsx  # pierwszy dowód
+```
+
+Oczekiwany wynik: `Tests  2 passed (2)`, kod wyjścia 0. Test wpisuje w widoku
+listy `mila` (zadania 1 i 2), wybiera status `In progress` (zadanie 2)
+i sprawdza, że lista pokazuje część wspólną — tylko zadanie 2,
+`Znaleziono: 1` — a przy rozłącznych filtrach `Znaleziono: 0`.
+
+Na Node 22 `npm ci` tylko ostrzega `EBADENGINE`, a testy przechodzą;
+nie jest to jednak wspierana konfiguracja. Kroki zależne od usług
+zewnętrznych: `npm ci` (rejestr npm), `npm run security:check` (baza
+advisory — wynik może się zmienić bez zmiany kodu), testy `e2e/` (pobranie
+Chromium; Chromium z sandboxem nie startuje jako root) oraz wdrożenie Pages
+(GitHub Actions i ustawienie repozytorium opisane w sekcji „Wdrożenie”).
+
 ## ✅ Testy i CI
 
 - **Vitest + React Testing Library** (środowisko `jsdom`). Testy obejmują
