@@ -121,6 +121,17 @@ do `main`. Dwie rzeczy, które trzeba było w tym celu rozwiązać:
 > **Wymaga jednorazowego kroku ręcznego:** w ustawieniach repozytorium
 > (Settings → Pages) źródło trzeba przestawić na **GitHub Actions**.
 > Tego nie da się zrobić z poziomu kodu.
+> Bez tego job `deploy` kończy się błędem `Failed to create deployment (status: 404)
+> … Ensure GitHub Pages has been enabled`, mimo że `build` przechodzi.
+
+Start pod prefiksem sprawdza `e2e/test_pages_prefix.py`: buduje z
+`VITE_BASE=/jira/`, serwuje `dist/` jak Pages (tylko pod `/jira/`, braki
+przez `404.html` ze statusem 404) i oczekuje tablicy z trzema kolumnami bez
+błędów zasobów — także przy wejściu pod głęboki adres. Kontrolnie build dla `/`
+podany pod `/jira/` zostaje pusty (`#root` bez dzieci, 404 dla `/assets/…`).
+Lokalnie: `VITE_BASE=/jira/ npm run build`, potem `VITE_BASE=/jira/ npm run preview`
+→ `http://localhost:4173/jira/` (`preview` też czyta `base`; bez zmiennej
+JavaScript dostaje 404 i strona zostaje pusta).
 
 ### Vercel / Netlify
 
