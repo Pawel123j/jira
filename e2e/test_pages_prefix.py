@@ -81,3 +81,11 @@ def test_root_build_under_the_prefix_stays_blank(root_dist):
         assert response.status == 200
         assert page.evaluate("document.getElementById('root').childElementCount") == 0
         assert any('/assets/' in f and f.startswith('404') for f in failed), failed
+
+
+def test_prefixed_build_passes_the_published_demo_smoke(prefixed_dist):
+    """Same check pages.yml runs against the deployed URL after deploy."""
+    from published_smoke import check_published
+    with pages_site(prefixed_dist, PREFIX) as origin, browser() as b:
+        result = check_published(b, origin + PREFIX)
+        assert result['status_after_reload'] == 'In progress'

@@ -57,9 +57,43 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    # Sprawdza opublikowany adres, a nie lokalny build: zasoby pod prefiksem,
+    # przeniesienie karty i zapis historii po odświeżeniu
+    # (e2e/published_smoke.py; ten sam przebieg lokalnie w test_pages_prefix.py).
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r e2e/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Allow Chromium sandbox (user namespaces)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Wait for the published page
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$PAGE_URL") && [ "$code" = 200 ] && exit 0
+            echo "attempt $i: $code"; sleep 10
+          done
+          exit 1
+      - name: Smoke test of the published demo
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: python e2e/published_smoke.py "$PAGE_URL"
