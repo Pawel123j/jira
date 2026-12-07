@@ -3,6 +3,11 @@
 Lekki menedżer zadań inspirowany Jirą — zbudowany w **React + TypeScript + Vite + Tailwind CSS**.
 Aplikacja działa w całości po stronie przeglądarki, a stan jest zapisywany w `localStorage`.
 
+**Demo:** <https://pawel123j.github.io/jira/> (logowanie `pawel@demo.local` / `demo1234`, dane fikcyjne) ·
+**trzyminutowy scenariusz pokazu:** [docs/demo/DEMO.md](docs/demo/DEMO.md).
+Po każdym wdrożeniu job `smoke` w `pages.yml` otwiera ten adres i sprawdza zasoby,
+przeniesienie karty oraz zapis historii po odświeżeniu.
+
 ### Gdy zapis jest uszkodzony lub niedostępny
 
 Zadania (także pola zagnieżdżone), komentarze i audit log są sprawdzane przed użyciem.
@@ -154,6 +159,12 @@ do `main`. Dwie rzeczy, które trzeba było w tym celu rozwiązać:
 > Tego nie da się zrobić z poziomu kodu.
 > Bez tego job `deploy` kończy się błędem `Failed to create deployment (status: 404)
 > … Ensure GitHub Pages has been enabled`, mimo że `build` przechodzi.
+
+Po wdrożeniu job `smoke` uruchamia `e2e/published_smoke.py` na opublikowanym
+adresie: strona i każdy zasób bez błędu HTTP i JS, logowanie demo, przeniesienie
+karty z „To do” do „In progress”, odświeżenie, a potem ta sama karta w „In progress”,
+wpis `TASK_STATUS_CHANGED` w zapisanej historii i „Zmieniono status” w „Ostatniej
+aktywności”. Ręcznie: `python e2e/published_smoke.py https://pawel123j.github.io/jira/`.
 
 Start pod prefiksem sprawdza `e2e/test_pages_prefix.py`: buduje z
 `VITE_BASE=/jira/`, serwuje `dist/` jak Pages (tylko pod `/jira/`, braki
