@@ -235,7 +235,7 @@ Vite/Vitest/jsdom są utrzymywane w dotychczasowych głównych wersjach.
 
 ## 📄 Licencja
 
-MIT — patrz [LICENSE](LICENSE).
+Wszelkie prawa zastrzeżone. © 2026 Paweł Jankowicz. Bez pisemnej zgody autora nie wolno używać, kopiować, modyfikować ani rozpowszechniać kodu. Szczegóły: [LICENSE](LICENSE).
 
 ## Regresje zapisu — JIRA-01
 
