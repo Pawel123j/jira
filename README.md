@@ -1,5 +1,7 @@
 # Mini Jira
 
+**Polski** · [English](README.en.md)
+
 Lekki menedżer zadań inspirowany Jirą — zbudowany w **React + TypeScript + Vite + Tailwind CSS**.
 Aplikacja działa w całości po stronie przeglądarki, a stan jest zapisywany w `localStorage`.
 
