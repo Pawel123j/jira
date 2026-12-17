@@ -4,9 +4,9 @@
 
 Mini Jira is a browser-based task manager built with React, TypeScript, Vite and Tailwind CSS. Tasks, comments and activity history live in the current browser profile. You can try the full workflow without setting up a server or database.
 
-**[Open the demo](https://pawel123j.github.io/jira/)** · [Three-minute walkthrough in Polish](docs/demo/DEMO.md) · [Screenshots](#screenshots)
+**[Run the demo locally](#run-locally)** · [Three-minute walkthrough in Polish](docs/demo/DEMO.md) · [Screenshots](#screenshots)
 
-Sign in with the fictional demo account `pawel@demo.local` and password `demo1234`. The interface is in Polish. The sign-in screen simulates a session and provides no server-side access control.
+After starting the local server, sign in with the fictional demo account `pawel@demo.local` and password `demo1234`. The interface is in Polish. The sign-in screen simulates a session and provides no server-side access control.
 
 ## Try it in three minutes
 
@@ -122,7 +122,7 @@ The built app needs static hosting only. It has no application backend or databa
 
 ### GitHub Pages
 
-In **Settings → Pages**, choose **GitHub Actions** as the source. Without this setting the build can pass while the deploy job reports a 404. On a push to `main`, [pages.yml](.github/workflows/pages.yml) builds `dist/`, publishes it and runs the live smoke test.
+As of 17 December 2026, GitHub Pages is disabled for this repository. Use the local demo above. To publish a copy, select **GitHub Actions** under **Settings → Pages** in the target repository. Without this setting the build can pass while the deploy job reports a 404. On a push to `main`, [pages.yml](.github/workflows/pages.yml) builds `dist/`, publishes it and runs the live smoke test.
 
 The workflow sets `VITE_BASE` to `/<repository-name>/` so Vite generates asset URLs under the project prefix. Copying `index.html` to `404.html` lets the app load when a visitor refreshes a deep link. The [prefix test](e2e/test_pages_prefix.py) checks that the board loads with three columns on both the main route and a deep link. A build for `/` served under `/jira/` would look for assets at the wrong path.
 
@@ -133,7 +133,7 @@ VITE_BASE=/jira/ npm run build
 VITE_BASE=/jira/ npm run preview
 ```
 
-Open [localhost:4173/jira/](http://localhost:4173/jira/). To run the browser check against the published demo, use `python e2e/published_smoke.py https://pawel123j.github.io/jira/` with the browser dependencies installed. This check uses the demo in a browser session.
+Open [localhost:4173/jira/](http://localhost:4173/jira/). Once a deployment is live, run `python e2e/published_smoke.py <deployed-url>` with the browser dependencies installed, replacing `<deployed-url>` with the site URL. This check uses the demo in a browser session.
 
 ### Vercel or Netlify
 
