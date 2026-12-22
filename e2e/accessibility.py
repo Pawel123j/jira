@@ -3,6 +3,9 @@ import json
 
 def assert_accessible(page, repo, name):
     page.add_script_tag(path=str(repo / 'node_modules/axe-core/axe.min.js'))
+    # Fade-in animations lower the opacity, so contrast is only valid once they end.
+    page.wait_for_function("""() => document.getAnimations().every(a =>
+        a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity)""")
     violations = page.evaluate("""async () => (await axe.run(document, {
         runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa']}
     })).violations.map(v => ({id: v.id, impact: v.impact,
